@@ -11,19 +11,21 @@
 :root{color-scheme:light dark;--bg:light-dark(#efeff2,#101012);--box:light-dark(#fdfdfe,#1d1d20);--ink:light-dark(#141416,#f3f3f5);--dim:light-dark(#66666b,#a5a5ab);--line:light-dark(#e2e2e5,#333338);--main:light-dark(#1f1f22,#f8cf9e);--on:light-dark(#fff,#1b1712);--gold:light-dark(#f8cf9e,#6b4f30);--ease:cubic-bezier(.23,1,.32,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Figtree,'Pretendard Variable',Pretendard,system-ui,sans-serif;overflow-x:clip}
-main{min-height:100%;max-width:1080px;margin:auto;padding:32px 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(20px,5vw,64px);align-items:start}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Figtree,'Pretendard Variable',Pretendard,system-ui,sans-serif;}
+main{height:100%;max-width:1080px;margin:auto;padding:clamp(12px,3.5vh,32px) 24px;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(20px,5vw,64px);align-items:center}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#card{display:block;width:min(100%,max(290px,44.5vh));margin-inline:auto}
-#side{display:grid;gap:12px;position:sticky;top:32px}
+#stage{height:100%;display:grid;place-items:center;overflow:hidden}
+#card{display:block}
+#side{display:flex;flex-direction:column;justify-content:center;gap:12px;height:100%}
+#side>*{flex:none}#side>#up{flex:0 1 300px;min-height:60px;display:grid;transition:flex-basis .35s var(--ease),min-height .35s var(--ease),margin .35s var(--ease),opacity .2s}
 button,label{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;outline:none}
 :focus-visible,#file:focus-visible+#drop{outline:2px solid var(--ink);outline-offset:3px}
 button:disabled{cursor:default;opacity:.38}
 svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
 #file{position:absolute;opacity:0;width:1px;height:1px}
-#drop{position:relative;display:grid;place-content:center;justify-items:center;gap:6px;min-height:clamp(200px,34vh,300px);padding:24px;border-radius:36px;background:radial-gradient(240px circle at var(--x) var(--y),color-mix(in srgb,var(--gold) 26%,transparent),transparent) var(--box);text-align:center;cursor:pointer;transition:transform .2s var(--ease),--x .5s var(--ease),--y .5s var(--ease),box-shadow .2s}
+#drop{position:relative;display:grid;place-content:center;justify-items:center;gap:6px;padding:8px 24px;overflow:hidden;border-radius:36px;background:radial-gradient(240px circle at var(--x) var(--y),color-mix(in srgb,var(--gold) 26%,transparent),transparent) var(--box);text-align:center;cursor:pointer;transition:transform .2s var(--ease),--x .5s var(--ease),--y .5s var(--ease),box-shadow .2s}
 #drop svg{width:52px;height:52px;margin-bottom:10px;stroke-width:1.7}
 #drop .up,.ic path{transition:transform .3s var(--ease),opacity .2s,stroke-dashoffset .35s var(--ease)}
 #drop b{font-weight:600;font-size:18px;overflow-wrap:anywhere}
@@ -53,7 +55,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 #tabs button{position:relative;min-height:44px;font-size:15px;color:var(--dim)}#tabs [aria-pressed=true]{color:var(--ink);font-weight:600}
 #undo{width:44px;height:44px;display:grid;place-items:center;border-radius:22px;background:var(--bg);transition:transform .2s var(--ease),opacity .2s}
 #undo svg{width:20px;height:20px;transition:transform .25s var(--ease)}#undo:active:not(:disabled) svg{transform:translateX(-3px)}
-#list{height:264px;overflow-y:auto;overscroll-behavior:contain;padding:0 14px 12px}
+#list{height:clamp(96px,30vh,264px);overflow-y:auto;overscroll-behavior:contain;padding:0 14px 12px}
 #list button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 8px;border-bottom:1px solid var(--line);text-align:left;font-variant-numeric:tabular-nums;transition:transform .2s var(--ease)}
 #list button:last-child{border:0}
 #list b{font-weight:600}#list time{margin-left:auto;color:var(--dim);font-size:14px}
@@ -65,14 +67,15 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 #count button{width:48px;height:48px;display:grid;place-items:center;border-radius:24px;transition:transform .2s var(--ease),opacity .2s}
 #count svg{width:20px;height:20px}
 #n{white-space:nowrap;font-variant-numeric:tabular-nums}
-@media(max-width:619px){main{grid-template-columns:minmax(0,1fr);padding:16px;gap:20px}#side{order:-1;position:static}#drop{min-height:180px}#card{width:min(100%,420px)}}
+@media(max-width:619px),(max-height:480px){#side{gap:8px}#two{gap:8px}#save,#more,.pill{min-height:52px}#count button{height:44px}#side>#up{flex-basis:300px;min-height:52px}#side.open>#up{flex-basis:0;min-height:0;margin-bottom:-8px;opacity:0;visibility:hidden}}
+@media(max-width:619px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;padding:12px 16px;gap:12px}#side{height:auto}#side>#up{flex-basis:56px}#drop{grid-auto-flow:column;align-items:center;gap:10px;border-radius:28px}#drop svg{width:26px;height:26px;margin:0;stroke-width:2}#drop b{font-size:16px}#list{height:clamp(96px,24vh,220px)}}
 @media(prefers-reduced-motion:reduce){*,::before{transition:none!important}}
 </style></head><body>
 <main>
 <h1>걸음 기록 카드</h1>
-<canvas id="card" role="img"></canvas>
+<div id="stage"><canvas id="card" role="img"></canvas></div>
 <div id="side">
- <div><input type="file" id="file" accept=".csv,text/csv,text/comma-separated-values,application/csv,application/vnd.ms-excel,text/plain">
+ <div id="up"><input type="file" id="file" accept=".csv,text/csv,text/comma-separated-values,application/csv,application/vnd.ms-excel,text/plain">
  <label for="file" id="drop"><svg viewBox="0 0 24 24"><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/><path class="up" d="M12 15V4M8 8l4-4 4 4"/></svg><b id="t1">업로드</b><small id="t2" aria-live="polite"></small></label></div>
  <button id="save" disabled><svg class="ic" viewBox="0 0 24 24"><path class="ar" d="M12 4v11M8 11l4 4 4-4M5 20h14"/><path class="ok" d="M5 12.5l4.5 4.5L19 7.500"/></svg><span id="st" aria-live="polite">PNG 저장</span></button>
  <div id="box"><button id="more" aria-expanded="false" aria-controls="fold" aria-label="기록 고르기"><svg viewBox="0 0 24 24"><path class="a" d="M5 12h14"/><path class="b" d="M5 12h14"/><path class="c" d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
@@ -140,9 +143,9 @@ function frame(ts){
  for(const[d,r]of G.r)if(!now.r.has(d))now.r.set(d,{c:r.c,i:r.i+.35,a:0});
  for(const[d,r]of[...now.r]){const q=G.r.get(d);if(q){r.c=q.c;r.i=go(r.i,q.i,.003);r.a=go(r.a,1,.01)}else{r.a=go(r.a,0,.02);if(!r.a)now.r.delete(d)}}
  draw();raf=busy?requestAnimationFrame(frame):0}
-function draw(){const c=$('card'),w=c.clientWidth;if(!w)return;const k=w*Math.min(3,devicePixelRatio||1)/W;c.width=Math.round(W*k);c.height=Math.round(now.h*k);const g=c.getContext('2d');g.scale(k,k);paint(g,now)}
+function draw(){const c=$('card'),b=$('stage'),w=Math.min(b.clientWidth,b.clientHeight*W/now.h,460);if(w<1)return;c.style.width=w+'px';c.style.height=w*now.h/W+'px';const k=w*Math.min(3,devicePixelRatio||1)/W;c.width=Math.round(W*k);c.height=Math.round(now.h*k);const g=c.getContext('2d');g.scale(k,k);paint(g,now)}
 function kick(){if(!raf){last=performance.now();raf=requestAnimationFrame(frame)}}
-const wide=new ResizeObserver(()=>draw());wide.observe($('card'));
+const wide=new ResizeObserver(()=>draw());wide.observe($('stage'));
 async function fonts(){const s='0123456789,최고걸음수축하합니다개인기록을경신했년월일Most steps!';
  await Promise.race([Promise.allSettled([400,600].flatMap(w=>[document.fonts.load(w+' 40px Figtree',s),document.fonts.load(w+" 40px 'Pretendard Variable'",s)])),new Promise(r=>setTimeout(r,4000))])}
 
@@ -172,14 +175,13 @@ $('less').onclick=()=>{keep();const d=rows().pop().d;S.sel=S.sel.filter(x=>x!==d
 $('plus').onclick=()=>{const r=S.pools[S.mode].find(x=>!S.sel.includes(x.d));if(r){keep();S.sel=[...S.sel,r.d];ui()}};
 $('undo').onclick=()=>{const p=past.pop();if(!p)return;const m=S.mode;S.mode=p.mode;S.sel=p.sel;if(m!==p.mode)list(p.mode?1:-1);ui()};
 $('lang').onclick=()=>{S.en=!S.en;ui()};
-$('more').onclick=()=>{const o=$('fold').classList.toggle('on');$('more').setAttribute('aria-expanded',o)};
+$('more').onclick=()=>{const o=$('fold').classList.toggle('on');$('side').classList.toggle('open',o);$('more').setAttribute('aria-expanded',o)};
 
 async function take(f){
  if(!f)return;const o=parse(await f.text().catch(()=>'')),z=$('drop');
  z.classList.toggle('bad',!o);
  if(!o){$('t1').textContent='걸음 기록을 찾지 못했어요';$('t2').textContent='step_daily_trend CSV를 골라 주세요';return}
- const n=S.sel.length;Object.assign(S,{pools:o.pools,mode:0,file:f.name.replace(/^.*(step_daily_trend).*$/,'$1'),days:o.n});S.sel=top5(0,n);past=[];list();ui();
- if(innerWidth<620)$('card').scrollIntoView({behavior:calm.matches?'auto':'smooth',block:'nearest'})}
+ const n=S.sel.length;Object.assign(S,{pools:o.pools,mode:0,file:f.name.replace(/^.*(step_daily_trend).*$/,'$1'),days:o.n});S.sel=top5(0,n);past=[];list();ui();}
 $('file').onchange=e=>{take(e.target.files[0]);e.target.value=''};
 addEventListener('dragover',e=>{e.preventDefault();$('drop').classList.add('over')});
 addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').classList.remove('over')});
