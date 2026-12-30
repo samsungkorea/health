@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>걸음 기록 카드</title>
+<meta name="claude:search" content="Turns a Samsung Health step_daily_trend CSV into a personal-best step card and saves it as a PNG. Drop in the file, choose how many records or which days to show, switch the card between English and Korean, and download. White rounded card with a gold shoe medal, big step count and ranked list, beside upload and save buttons.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<style>
+@property --x{syntax:'<length>';inherits:true;initial-value:200px}
+@property --y{syntax:'<length>';inherits:true;initial-value:120px}
+:root{color-scheme:light dark;--bg:light-dark(#efeff2,#101012);--box:light-dark(#fdfdfe,#1d1d20);--ink:light-dark(#141416,#f3f3f5);--dim:light-dark(#66666b,#a5a5ab);--line:light-dark(#e2e2e5,#333338);--main:light-dark(#1f1f22,#f8cf9e);--on:light-dark(#fff,#1b1712);--gold:light-dark(#f8cf9e,#6b4f30);--ease:cubic-bezier(.23,1,.32,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Figtree,'Pretendard Variable',Pretendard,system-ui,sans-serif;overflow-x:clip}
+main{min-height:100%;max-width:1080px;margin:auto;padding:32px 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(20px,5vw,64px);align-items:start}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#card{display:block;width:min(100%,max(290px,44.5vh));margin-inline:auto}
+#side{display:grid;gap:12px;position:sticky;top:32px}
+button,label{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;outline:none}
+:focus-visible,#file:focus-visible+#drop{outline:2px solid var(--ink);outline-offset:3px}
+button:disabled{cursor:default;opacity:.38}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+#drop{position:relative;display:grid;place-content:center;justify-items:center;gap:6px;min-height:clamp(200px,34vh,300px);padding:24px;border-radius:36px;background:radial-gradient(240px circle at var(--x) var(--y),color-mix(in srgb,var(--gold) 26%,transparent),transparent) var(--box);text-align:center;cursor:pointer;transition:transform .2s var(--ease),--x .5s var(--ease),--y .5s var(--ease),box-shadow .2s}
+#drop svg{width:52px;height:52px;margin-bottom:10px;stroke-width:1.7}
+#drop .up,.ic path{transition:transform .3s var(--ease),opacity .2s,stroke-dashoffset .35s var(--ease)}
+#drop b{font-weight:600;font-size:18px;overflow-wrap:anywhere}
+#drop small{font-size:14px;color:var(--dim)}
+#drop small:empty{display:none}#drop.over{box-shadow:inset 0 0 0 2px var(--ink)}#drop.over .up{transform:translateY(-3px)}
+#drop.bad small{color:light-dark(#b3261e,#ffb4ab)}
+#save,#more,.pill{min-height:60px;border-radius:30px;background:var(--box);font-weight:600;transition:transform .2s var(--ease),opacity .2s,background .2s}
+#save{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--main);color:var(--on)}
+#save svg{width:24px;height:24px}
+.ok{stroke-dasharray:24;stroke-dashoffset:24}
+.done .ok{stroke-dashoffset:0}.done .ar{opacity:0;transform:translateY(6px)}
+#drop:active,button:active:not(:disabled){transform:scale(.97)!important}
+#box{border-radius:30px;background:var(--box);overflow:hidden}
+#more{display:grid;place-items:center;width:100%;background:none}
+#more svg{width:26px;height:26px}
+#more path{transition:transform .3s var(--ease),opacity .2s;transform-origin:12px 12px}
+#more .a,#more .b{stroke-width:2.2}
+#more .a,#more .b{opacity:0;transform:scale(.3)}#more .c{stroke-width:3.4}
+#more[aria-expanded=true] .a{opacity:1;transform:rotate(45deg)}#more[aria-expanded=true] .b{opacity:1;transform:rotate(-45deg)}#more[aria-expanded=true] .c{opacity:0;transform:scaleX(.2)}
+#fold{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .35s var(--ease),visibility .35s}
+#fold.on{grid-template-rows:1fr;visibility:visible}
+#fold>div{overflow:hidden}
+#head{display:flex;gap:8px;padding:2px 14px 8px}
+#tabs{position:relative;flex:1;display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:22px}
+#tabs::before{content:'';position:absolute;inset:4px auto 4px 4px;width:calc(50% - 4px);border-radius:18px;background:var(--box);transition:transform .3s var(--ease)}
+#tabs.r::before{transform:translateX(100%)}
+#tabs button{position:relative;min-height:44px;font-size:15px;color:var(--dim)}#tabs [aria-pressed=true]{color:var(--ink);font-weight:600}
+#undo{width:44px;height:44px;display:grid;place-items:center;border-radius:22px;background:var(--bg);transition:transform .2s var(--ease),opacity .2s}
+#undo svg{width:20px;height:20px;transition:transform .25s var(--ease)}#undo:active:not(:disabled) svg{transform:translateX(-3px)}
+#list{height:264px;overflow-y:auto;overscroll-behavior:contain;padding:0 14px 12px}
+#list button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 8px;border-bottom:1px solid var(--line);text-align:left;font-variant-numeric:tabular-nums;transition:transform .2s var(--ease)}
+#list button:last-child{border:0}
+#list b{font-weight:600}#list time{margin-left:auto;color:var(--dim);font-size:14px}
+#list svg{width:22px;height:22px;flex:none}
+#list circle{stroke:var(--line);transition:fill .2s,stroke .2s}#list path{stroke:var(--on);stroke-dasharray:14;stroke-dashoffset:14;transition:stroke-dashoffset .25s var(--ease)}
+#list [aria-pressed=true] circle{fill:var(--main);stroke:var(--main)}#list [aria-pressed=true] path{stroke-dashoffset:0}
+#two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px}
+#count{display:flex;align-items:center;justify-content:space-between;padding:0 6px}
+#count button{width:48px;height:48px;display:grid;place-items:center;border-radius:24px;transition:transform .2s var(--ease),opacity .2s}
+#count svg{width:20px;height:20px}
+#n{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:619px){main{grid-template-columns:minmax(0,1fr);padding:16px;gap:20px}#side{order:-1;position:static}#drop{min-height:180px}#card{width:min(100%,420px)}}
+@media(prefers-reduced-motion:reduce){*,::before{transition:none!important}}
+</style></head><body>
+<main>
+<h1>걸음 기록 카드</h1>
+<canvas id="card" role="img"></canvas>
+<div id="side">
+ <div><input type="file" id="file" accept=".csv,text/csv,text/comma-separated-values,application/csv,application/vnd.ms-excel,text/plain">
+ <label for="file" id="drop"><svg viewBox="0 0 24 24"><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/><path class="up" d="M12 15V4M8 8l4-4 4 4"/></svg><b id="t1">업로드</b><small id="t2" aria-live="polite"></small></label></div>
+ <button id="save" disabled><svg class="ic" viewBox="0 0 24 24"><path class="ar" d="M12 4v11M8 11l4 4 4-4M5 20h14"/><path class="ok" d="M5 12.5l4.5 4.5L19 7.500"/></svg><span id="st" aria-live="polite">PNG 저장</span></button>
+ <div id="box"><button id="more" aria-expanded="false" aria-controls="fold" aria-label="기록 고르기"><svg viewBox="0 0 24 24"><path class="a" d="M5 12h14"/><path class="b" d="M5 12h14"/><path class="c" d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
+  <div id="fold"><div><div id="head"><div id="tabs"><button id="m0" aria-pressed="true">상위 기록</button><button id="m1" aria-pressed="false">경신 기록</button></div><button id="undo" aria-label="되돌리기" disabled><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button></div><div id="list"></div></div></div></div>
+ <div id="two"><div class="pill" id="count"><button id="less" aria-label="하나 줄이기"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><span id="n" aria-live="polite"></span><button id="plus" aria-label="하나 늘리기"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></div><button class="pill" id="lang" aria-label="카드 언어 바꾸기"></button></div>
+</div>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),MAX=10,calm=matchMedia('(prefers-reduced-motion:reduce)');
+const FONT="Figtree,'Pretendard Variable',Pretendard,system-ui,sans-serif";
+const demo=[['2026-05-05',30000],['2025-10-03',25000],['2024-04-20',20000],['2023-09-16',15000],['2022-06-11',10000]].map(([d,c])=>({d,c}));
+// pools[0]: highest days, pools[1]: days that broke the record at the time
+let past=[],S={pools:[demo,[...demo]],mode:0,sel:demo.map(r=>r.d),en:true,file:'',days:0};
+
+/* ---------- CSV ---------- */
+function cells(line){const o=[];let s='',q=false;for(let i=0;i<line.length;i++){const c=line[i];if(q){if(c==='"'){if(line[i+1]==='"'){s+='"';i++}else q=false}else s+=c}else if(c==='"')q=true;else if(c===','){o.push(s);s=''}else s+=c}o.push(s);return o}
+function parse(text){
+ const L=text.replace(/^\uFEFF/,'').split(/\r?\n/);let h,at=-1;
+ for(let i=0;i<Math.min(5,L.length);i++){const c=cells(L[i]).map(x=>x.trim().split('.').pop());if(c.includes('day_time')&&c.includes('count')){h=c;at=i;break}}
+ if(at<0)return null;
+ const D=h.indexOf('day_time'),C=h.indexOf('count'),T=h.indexOf('source_type'),days=new Map();
+ for(const l of L.slice(at+1)){if(!l)continue;const x=cells(l);let d=(x[D]||'').trim();const c=Math.round(Number(x[C]));
+  if(/^\d{12,}$/.test(d))d=new Date(+d).toISOString();d=d.slice(0,10);
+  if(!/^\d{4}-\d\d-\d\d$/.test(d)||!(c>0))continue;
+  // each day is stored per device and once combined (-2): the combined row wins
+  const all=T>=0&&x[T]==='-2',o=days.get(d);
+  if(!o||all&&!o.all||all===o.all&&c>o.c)days.set(d,{d,c,all})}
+ if(!days.size)return null;
+ const r=[...days.values()].map(({d,c})=>({d,c})),hi=(a,b)=>b.c-a.c||(a.d<b.d?-1:1);let m=0;
+ const best=[...r].sort((a,b)=>a.d<b.d?-1:1).filter(x=>x.c>m&&(m=x.c));
+ return{n:r.length,pools:[r.sort(hi).slice(0,50),best.sort(hi).slice(0,50)]}}
+
+/* ---------- card ---------- */
+const img=s=>{const i=new Image;i.onload=()=>kick();i.src=s;return i},medal=img('medal.png'),crown=img('crown.png');
+const W=1020,TOP=1292,ROW=171,END=92,fmt=n=>Math.round(n).toLocaleString('en-US');
+const rows=()=>S.pools[S.mode].filter(r=>S.sel.includes(r.d));
+const day=d=>{const[y,m,k]=d.split('-').map(Number),now=y===new Date().getFullYear();
+ return S.en?new Date(y,m-1,k).toLocaleDateString('en-US',{month:'short',day:'numeric',...(now?{}:{year:'numeric'})}):(now?'':y+'년 ')+m+'월 '+k+'일'};
+const goal=()=>{const r=rows();return{h:TOP+r.length*ROW+END,v:r[0].c,r:new Map(r.map((x,i)=>[x.d,{c:x.c,i,a:1}]))}};
+function paint(g,s){
+ const t=(x,X,Y,z,w,c,al)=>{g.font=`${w} ${z}px ${FONT}`;g.fillStyle=c;g.textAlign=al;g.fillText(x,X,Y)};
+ g.textBaseline='middle';
+ g.fillStyle='#fdfdfe';g.beginPath();g.roundRect(0,0,W,s.h,84);g.fill();g.save();g.clip();
+ if(medal.naturalWidth)g.drawImage(medal,245,205);
+ t(S.en?'Most steps':'최고 걸음 수',W/2,855,43,600,'#0c0c0d','center');
+ t(fmt(s.v),W/2,957,100,600,'#232326','center');
+ const m=S.en?['Congratulations! You broke your personal','record.']:['축하합니다!','개인 최고 기록을 경신했습니다.'];
+ m.forEach((x,i)=>t(x,W/2,1089+i*62,37,400,'#7d7d80','center'));
+ g.fillStyle='#e2e2e4';g.fillRect(48,TOP-1.5,924,3);
+ for(const[d,r]of s.r){const y=TOP+r.i*ROW,c=y+ROW/2+2;g.globalAlpha=Math.max(0,Math.min(1,r.a));
+  const k=Math.max(0,1-Math.abs(r.i)*2);
+  if(k&&crown.naturalWidth){g.save();g.globalAlpha*=k;g.drawImage(crown,73,c-29);g.restore()}
+  if(k<1){g.save();g.globalAlpha*=1-k;t(String(Math.round(r.i)+1),105,c,32,600,'#0c0c0d','center');g.restore()}
+  t(fmt(r.c),210,c,46,600,'#0c0c0d','left');t(day(d),936,c,35,400,'#7d7d80','right');
+  g.fillStyle='#e2e2e4';g.fillRect(48,y+ROW-1.5,924,3);g.globalAlpha=1}
+ g.restore()}
+
+/* the preview eases from wherever it is toward the goal, so any change can interrupt the last */
+let now=goal(),raf=0,last=0;
+function frame(ts){
+ const f=calm.matches?1:1-Math.exp(-Math.min(50,ts-last||16)/85),G=goal();last=ts;let busy=false;
+ const go=(a,b,e)=>{const x=a+(b-a)*f;if(Math.abs(b-x)<e)return b;busy=true;return x};
+ now.h=go(now.h,G.h,.5);now.v=go(now.v,G.v,.5);
+ for(const[d,r]of G.r)if(!now.r.has(d))now.r.set(d,{c:r.c,i:r.i+.35,a:0});
+ for(const[d,r]of[...now.r]){const q=G.r.get(d);if(q){r.c=q.c;r.i=go(r.i,q.i,.003);r.a=go(r.a,1,.01)}else{r.a=go(r.a,0,.02);if(!r.a)now.r.delete(d)}}
+ draw();raf=busy?requestAnimationFrame(frame):0}
+function draw(){const c=$('card'),w=c.clientWidth;if(!w)return;const k=w*Math.min(3,devicePixelRatio||1)/W;c.width=Math.round(W*k);c.height=Math.round(now.h*k);const g=c.getContext('2d');g.scale(k,k);paint(g,now)}
+function kick(){if(!raf){last=performance.now();raf=requestAnimationFrame(frame)}}
+const wide=new ResizeObserver(()=>draw());wide.observe($('card'));
+async function fonts(){const s='0123456789,최고걸음수축하합니다개인기록을경신했년월일Most steps!';
+ await Promise.race([Promise.allSettled([400,600].flatMap(w=>[document.fonts.load(w+' 40px Figtree',s),document.fonts.load(w+" 40px 'Pretendard Variable'",s)])),new Promise(r=>setTimeout(r,4000))])}
+
+/* ---------- controls ---------- */
+const own=()=>!!S.file;
+function ui(){
+ const r=rows(),p=S.pools[S.mode];
+ $('n').textContent=S.mode||p.slice(0,r.length).some((x,i)=>x!==r[i])?r.length+'개':'상위 '+r.length+'개';
+ $('less').disabled=r.length<2;$('plus').disabled=r.length>=Math.min(MAX,p.length);
+ $('lang').textContent=S.en?'English':'한국어';$('save').disabled=!own();$('undo').disabled=!past.length;
+ $('tabs').className=S.mode?'r':'';$('m0').setAttribute('aria-pressed',!S.mode);$('m1').setAttribute('aria-pressed',!!S.mode);
+ for(const b of $('list').children){const on=S.sel.includes(b.dataset.d);b.setAttribute('aria-pressed',on);b.disabled=on?r.length<2:r.length>=MAX;b.lastChild.textContent=day(b.dataset.d)}
+ if(own()&&!$('drop').classList.contains('bad')){$('t1').textContent=S.file;$('t2').textContent=''}
+ $('card').setAttribute('aria-label','걸음 기록 카드: '+r.map((x,i)=>`${i+1}위 ${fmt(x.c)}걸음 ${day(x.d)}`).join(', '));
+ kick()}
+function list(dir=0){
+ $('list').replaceChildren(...S.pools[S.mode].map(r=>{const b=document.createElement('button');b.dataset.d=r.d;
+  b.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7.500 12.500l3 3 6-6.500"/></svg><b></b><time></time>';b.children[1].textContent=fmt(r.c);return b}));
+ $('list').scrollTop=0;
+ if(dir&&!calm.matches)$('list').animate([{transform:`translateX(${dir*28}px)`,opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.23,1,.32,1)'})}
+const keep=()=>{past.push({mode:S.mode,sel:[...S.sel]});if(past.length>50)past.shift()};
+const top5=(m,n=5)=>S.pools[m].slice(0,n).map(r=>r.d);
+function mode(m){if(m===S.mode)return;keep();const n=S.sel.length;S.mode=m;S.sel=top5(m,n);list(m?1:-1);ui()}
+$('m0').onclick=()=>mode(0);$('m1').onclick=()=>mode(1);
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset.d;keep();S.sel=S.sel.includes(d)?S.sel.filter(x=>x!==d):[...S.sel,d];ui()};
+$('less').onclick=()=>{keep();const d=rows().pop().d;S.sel=S.sel.filter(x=>x!==d);ui()};
+$('plus').onclick=()=>{const r=S.pools[S.mode].find(x=>!S.sel.includes(x.d));if(r){keep();S.sel=[...S.sel,r.d];ui()}};
+$('undo').onclick=()=>{const p=past.pop();if(!p)return;const m=S.mode;S.mode=p.mode;S.sel=p.sel;if(m!==p.mode)list(p.mode?1:-1);ui()};
+$('lang').onclick=()=>{S.en=!S.en;ui()};
+$('more').onclick=()=>{const o=$('fold').classList.toggle('on');$('more').setAttribute('aria-expanded',o)};
+
+async function take(f){
+ if(!f)return;const o=parse(await f.text().catch(()=>'')),z=$('drop');
+ z.classList.toggle('bad',!o);
+ if(!o){$('t1').textContent='걸음 기록을 찾지 못했어요';$('t2').textContent='step_daily_trend CSV를 골라 주세요';return}
+ const n=S.sel.length;Object.assign(S,{pools:o.pools,mode:0,file:f.name.replace(/^.*(step_daily_trend).*$/,'$1'),days:o.n});S.sel=top5(0,n);past=[];list();ui();
+ if(innerWidth<620)$('card').scrollIntoView({behavior:calm.matches?'auto':'smooth',block:'nearest'})}
+$('file').onchange=e=>{take(e.target.files[0]);e.target.value=''};
+addEventListener('dragover',e=>{e.preventDefault();$('drop').classList.add('over')});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').classList.remove('over')});
+addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('over');take(e.dataTransfer.files[0])});
+
+const dl=self.claude?.use?claude.use('downloads').catch(()=>null):null;
+let back,saving=false;
+function say(x,ok){$('st').textContent=x;$('save').classList.toggle('done',!!ok);clearTimeout(back);back=setTimeout(()=>{$('st').textContent='PNG 저장';$('save').classList.remove('done')},2200)}
+$('save').onclick=async()=>{
+ if(saving)return;saving=true;
+ try{await fonts();const s=goal(),c=document.createElement('canvas'),P=30,K=2;c.width=(W+P*2)*K;c.height=(s.h+P*2)*K;
+  const g=c.getContext('2d');g.scale(K,K);g.imageSmoothingQuality='high';g.fillStyle='#efeff2';g.fillRect(0,0,W+P*2,s.h+P*2);g.translate(P,P);paint(g,s);
+  const data=await new Promise(r=>c.toBlob(r,'image/png')),filename=`steps-${s.r.size}.png`;
+  if(dl){const d=await dl;if(!d){say('여기서는 저장할 수 없어요');return}await d.save({filename,data})}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
+  say('저장했어요',true)
+ }catch(e){if(e?.code!=='declined')say(e?.code==='host_unavailable'?'브라우저에서 열어 저장해 주세요':'저장하지 못했어요')}finally{saving=false}};
+
+if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!calm.matches){
+ $('drop').onpointermove=e=>{const b=$('drop').getBoundingClientRect();$('drop').style.setProperty('--x',e.clientX-b.x+'px');$('drop').style.setProperty('--y',e.clientY-b.y+'px')};
+ for(const i of['save','lang']){const b=$(i);b.onpointermove=e=>{const q=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-q.x-q.width/2)*.03}px,${(e.clientY-q.y-q.height/2)*.1}px)`};b.onpointerleave=()=>b.style.transform=''}}
+
+const hot=self.claude?.hot;
+function start(d){if(d?.S?.pools){S=d.S;past=d.past||[]}list();now=goal();ui();fonts().then(kick)}
+hot?.snapshot?.(()=>({S,past}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
